@@ -82,6 +82,23 @@ Changes take effect on restart, except the camera, camera mode, and gain
 settings selected in the settings dialog, which take effect immediately and
 are saved to the file.
 
+The `[server]` table controls the listening address and port:
+
+```toml
+[server]
+host = "0.0.0.0"
+port = 8000
+```
+
+`host = "0.0.0.0"` accepts connections from any network interface. Set
+`host = "127.0.0.1"` to accept connections only from the Pi itself, or use a
+specific interface address if desired. Changing `[server]` requires a service
+restart:
+
+```bash
+sudo systemctl restart noticer
+```
+
 The generated file documents every setting. The history limit defaults to
 `20GiB`:
 
@@ -201,6 +218,33 @@ Files and runtime account:
 - Logs: stdout/stderr go to the systemd journal; view them with
   `journalctl -u noticer -f`. No application log file or rotating log
   directory is needed.
+
+## Using noticer
+
+After installation the service starts automatically and serves the web UI on
+port `8000`. Open:
+
+- `http://<pi-hostname>.local:8000/` if mDNS is available, or
+- `http://<pi-ip-address>:8000/`
+
+The live page shows the camera view, manual record and snapshot controls,
+recent clips, and the settings dialog for choosing the camera and adjusting
+Pi camera mode/gain settings. Recorded clips are also available at `/clips`.
+
+**Network exposure:** the default configuration uses
+`[server] host = "0.0.0.0"` and `port = 8000`, so the app is reachable from
+any device that can reach the Pi on the network. There is no authentication:
+anyone on the local LAN can view the live feed and clips, download
+recordings, and change camera settings. Do not expose port `8000` to the
+internet. To restrict access to the Pi itself, set:
+
+```toml
+[server]
+host = "127.0.0.1"
+```
+
+then use an SSH tunnel or a reverse proxy placed in front of noticer, or
+restrict access to port `8000` with a firewall.
 
 To build the Debian package locally:
 

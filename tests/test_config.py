@@ -78,6 +78,20 @@ def test_relative_clips_dir_is_relative_to_config_file(tmp_path):
     assert load_config(path).clips_dir == (path.parent / "clips").resolve()
 
 
+def test_server_host_and_port_are_configurable(tmp_path):
+    path = tmp_path / "config.toml"
+    path.write_text(
+        """\
+[server]
+host = "127.0.0.1"
+port = 8080
+"""
+    )
+    config = load_config(path)
+    assert config.server.host == "127.0.0.1"
+    assert config.server.port == 8080
+
+
 @pytest.mark.parametrize(
     ("value", "expected"),
     [
