@@ -1,0 +1,4 @@
+#!/bin/sh
+PYTHONPATH="/opt/noticer/lib${PYTHONPATH:+:$PYTHONPATH}"
+export PYTHONPATH
+exec /usr/bin/python3 -m noticer "$@"

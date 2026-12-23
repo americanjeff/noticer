@@ -1,0 +1,20 @@
+#!/bin/sh
+set -e
+
+if ! getent passwd noticer >/dev/null 2>&1; then
+    useradd --system --home-dir /var/lib/noticer --create-home \
+        --shell /usr/sbin/nologin --user-group noticer
+fi
+install -d -o noticer -g noticer -m 0750 /var/lib/noticer
+install -d -o noticer -g noticer -m 0755 /etc/noticer
+if [ -f /etc/noticer/config.toml ]; then
+    chown noticer:noticer /etc/noticer/config.toml
+fi
+
+if [ "$1" = "configure" ] && [ -d /run/systemd/system ]; then
+    systemctl daemon-reload
+    systemctl enable noticer.service
+    systemctl restart noticer.service
+fi
+
+exit 0

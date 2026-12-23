@@ -1,0 +1,7 @@
+<a class="clip-card" href="/clips/{{ clip.stem }}" data-clip="{{ clip.stem }}">
+  <img class="clip-card-thumb" src="/clips/{{ clip.stem }}/thumb" alt="" loading="lazy" width="320" height="180">
+  <span class="clip-card-meta">
+    <time class="clip-card-time" datetime="{{ clip.timestamp|iso_time }}" title="{{ clip.timestamp|full_time }}">{{ clip.timestamp|clip_time }}</time>
+    {% if clip.duration_text %}<span class="clip-card-duration">{{ clip.duration_text }}</span>{% endif %}
+  </span>
+</a>

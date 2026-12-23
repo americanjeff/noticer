@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}noticer — clip {{ clip.timestamp|full_time }}{% endblock %}
+{% block content %}
+<div class="clip-shell">
+  <header class="topbar clip-topbar">
+    <a class="btn ghost icon-btn back-link" href="/clips" data-back aria-label="Back" title="Back">
+      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+        <path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </a>
+    <h1 class="clip-title">
+      <time datetime="{{ clip.timestamp|iso_time }}">{{ clip.timestamp|full_time }}</time>
+      {% if duration_text %}<span class="clip-duration">· {{ duration_text }}</span>{% endif %}
+    </h1>
+    <a class="btn primary icon-btn" href="/clips/{{ clip.stem }}/download" download aria-label="Download" title="Download">
+      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+        <path d="M8 2.5v7M5 6.5l3 3 3-3M3 13h10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </a>
+  </header>
+  <main class="player-wrap">
+    <video controls preload="metadata" playsinline poster="/clips/{{ clip.stem }}/thumb" data-clip-start="{{ clip.timestamp|epoch }}">
+      <source src="/clips/{{ clip.stem }}/video" type="video/mp4">
+      Your browser cannot play this video.
+    </video>
+    <div class="video-timestamp" id="clip-timestamp" aria-hidden="true"></div>
+  </main>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="/static/app.js" defer></script>
+{% endblock %}

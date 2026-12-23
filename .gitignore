@@ -1,0 +1,98 @@
+# ── Emacs ──────────────────────────────────────────────
+*~
+\#*\#
+/.dir-locals.el
+*/.dir-locals.el
+*.elc
+*.eln
+/.eslintignore
+/.eslintrc.js
+/elpa/
+auto-save-list
+/.auto-save-list
+/recentf
+/.recentf
+/lockfile
+/\.lock-file
+*.orig
+*.rej
+/ERC/
+/ange-ftp/
+/.python-version
+/eclipse/
+
+# ── Go ─────────────────────────────────────────────────
+# Binaries
+*.exe
+*.exe~
+*.test
+*.out
+/src/recipe_units/recipe_units
+/src/recipe_catalog/recipe_catalog
+/src/recipe_catalog/recipe_catalog.exe
+
+# Build artifacts
+*.a
+*.6
+*.8
+*.5
+*.so
+*.dylib
+*.dll
+
+# Module cache (optional — useful for CI)
+# vendor/
+
+# Go build cache
+# go-build/
+
+# IDE / tooling
+.idea/
+*.swp
+*.swo
+*.swo.swp
+*.swn
+*.swo#
+*.swn#
+
+# ── Bun / Node.js ──────────────────────────────────────
+# Dependencies
+node_modules/
+bun.lockb
+
+# Build outputs
+dist/
+build/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+*.tsbuildinfo
+
+# Environment
+.env
+.env.*
+!.env.example
+!.env.sample
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+pnpm-debug.log*
+.logs/
+
+# Coverage
+coverage/
+*.lcov
+
+# IDE
+.vscode/*
+!.vscode/extensions.json
+
+# OS
+.DS_Store
+Thumbs.db
+ehthumbs.db

@@ -1,0 +1,9 @@
+<li class="clip-row" data-clip="{{ clip.stem }}">
+  <a class="clip-row-link" href="/clips/{{ clip.stem }}">
+    <img class="thumb" src="/clips/{{ clip.stem }}/thumb" alt="" loading="lazy" width="120" height="68">
+    <span class="clip-info">
+      <time class="clip-time" datetime="{{ clip.timestamp|iso_time }}" title="{{ clip.timestamp|full_time }}">{{ clip.timestamp|clip_time }}</time>
+      {% if clip.duration_text %}<span class="clip-duration">{{ clip.duration_text }}</span>{% endif %}
+    </span>
+  </a>
+</li>

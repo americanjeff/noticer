@@ -1,0 +1,27 @@
+[Unit]
+Description=noticer camera web application
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=noticer
+Group=noticer
+SupplementaryGroups=video render
+ConfigurationDirectory=noticer
+ConfigurationDirectoryMode=0755
+StateDirectory=noticer
+StateDirectoryMode=0750
+UMask=0027
+WorkingDirectory=/var/lib/noticer
+ExecStart=/usr/bin/noticer --config /etc/noticer/config.toml
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=noticer
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

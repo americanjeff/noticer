@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}noticer — clips{% endblock %}
+{% block content %}
+<div class="page-shell">
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="btn ghost icon-btn back-link" href="/" data-back aria-label="Live" title="Live">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+          <path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+      <h1 class="page-title">All clips <span class="count" id="clip-count">{{ total }}</span></h1>
+    </div>
+    <span class="chip" id="status-chip" data-state="{{ 'ok' if status.ok else ('error' if status.error else 'pending') }}">
+      <span class="dot" aria-hidden="true"></span>
+      <span id="status-text">{{ 'Live' if status.ok else ('Offline' if status.error else 'Starting') }}</span>
+    </span>
+  </header>
+
+  <main class="content">
+    <div class="clip-grid" id="clip-grid" data-view="grid">
+      {% for clip in clips %}{% include "partials/clip_grid.html" %}{% endfor %}
+    </div>
+    <p class="empty" id="clip-empty"{% if clips %} hidden{% endif %}>No clips yet. Motion recordings appear here.</p>
+  </main>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="/static/app.js" defer></script>
+{% endblock %}

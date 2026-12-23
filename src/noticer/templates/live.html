@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}noticer — live{% endblock %}
+{% block content %}
+<div class="live-shell{% if pane_open %} pane-open{% endif %}" id="live-shell">
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="brand">noticer</span>
+      <span class="chip" id="status-chip" data-state="{{ 'ok' if status.ok else ('error' if status.error else 'pending') }}">
+        <span class="dot" aria-hidden="true"></span>
+        <span id="status-text">{{ 'Live' if status.ok else ('Offline' if status.error else 'Starting') }}</span>
+      </span>
+      <span class="chip rec-chip" id="rec-chip"{% if not status.recording %} hidden{% endif %}>
+        <span class="dot" aria-hidden="true"></span>REC
+      </span>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn ghost icon-btn" id="settings-toggle" type="button" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-controls="settings-dialog">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
+        </svg>
+      </button>
+      <button class="btn ghost icon-btn" id="pane-toggle" type="button" aria-controls="clips-pane" aria-expanded="{{ 'true' if pane_open else 'false' }}" aria-label="{{ 'Hide clips' if pane_open else 'Show clips' }}" title="{{ 'Hide clips' if pane_open else 'Show clips' }}">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+          <rect x="1.5" y="2.5" width="13" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.2"/>
+          <path d="M9.5 2.5v11" fill="none" stroke="currentColor" stroke-width="1.2"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="live-body">
+    <main class="stage" id="stage">
+      <img id="live-video" src="/stream" alt="Live camera view">
+      <div class="video-timestamp" id="live-timestamp" aria-hidden="true"{% if not status.ok %} hidden{% endif %}></div>
+      <div class="stage-overlay" id="stage-overlay"{% if status.ok %} hidden{% endif %}>
+        <p id="stage-message">{{ 'Starting camera…' if not status.error else 'Camera unavailable — retrying' }}</p>
+        <p class="stage-detail" id="stage-error"{% if not status.error %} hidden{% endif %}>{{ status.error or '' }}</p>
+      </div>
+      <div class="stage-controls">
+        <button class="btn ghost icon-btn stage-control{% if status.recording %} is-recording{% endif %}" id="record-toggle" type="button" aria-pressed="{{ 'true' if status.recording else 'false' }}" aria-label="{{ 'Stop recording' if status.recording else 'Start recording' }}" title="{{ 'Stop recording' if status.recording else 'Start recording' }}"{% if not status.ok %} disabled{% endif %}>
+          <span class="record-indicator" aria-hidden="true"></span>
+        </button>
+        <button class="btn ghost icon-btn stage-control" id="snapshot-button" type="button" aria-label="Snapshot" title="Snapshot"{% if not status.ok %} disabled{% endif %}>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/>
+            <circle cx="12" cy="13" r="3.5"/>
+          </svg>
+        </button>
+      </div>
+    </main>
+
+    <aside class="clips-pane" id="clips-pane" aria-label="Recent clips">
+      <div class="pane-head">
+        <h2>Recent clips</h2>
+        <a class="btn ghost icon-btn" href="/clips" aria-label="All clips" title="All clips">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+            <rect x="2" y="2" width="5" height="5" rx="1" fill="none" stroke="currentColor" stroke-width="1.3"/>
+            <rect x="9" y="2" width="5" height="5" rx="1" fill="none" stroke="currentColor" stroke-width="1.3"/>
+            <rect x="2" y="9" width="5" height="5" rx="1" fill="none" stroke="currentColor" stroke-width="1.3"/>
+            <rect x="9" y="9" width="5" height="5" rx="1" fill="none" stroke="currentColor" stroke-width="1.3"/>
+          </svg>
+        </a>
+      </div>
+      <div class="pane-scroll">
+        <ul class="recent-list" id="recent-clips" data-view="recent" data-limit="{{ recent_limit }}">
+          {% for clip in recent %}{% include "partials/clip_recent.html" %}{% endfor %}
+        </ul>
+        <p class="empty" id="recent-empty"{% if recent %} hidden{% endif %}>No clips yet. Motion recordings appear here.</p>
+      </div>
+      <button class="pane-close" id="pane-close" type="button" aria-label="Close clips pane">
+        <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true">
+          <path d="m4 4 8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </aside>
+    <div class="scrim" id="scrim"></div>
+  </div>
+</div>
+
+<dialog class="settings-dialog" id="settings-dialog" aria-labelledby="settings-title">
+  <form class="settings-form" id="settings-form">
+    <header class="settings-head">
+      <h2 id="settings-title">Settings</h2>
+      <button class="btn ghost icon-btn" id="settings-close" type="button" aria-label="Close settings">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+          <path d="m4 4 8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </header>
+    <div class="settings-body">
+      <label class="settings-label" for="camera-source">Camera</label>
+      <select class="settings-select" id="camera-source" name="camera" disabled>
+        <option value="">Loading cameras…</option>
+      </select>
+      <p class="settings-help">Choose the camera. Changing it restarts the live capture and recording.</p>
+      <div id="mode-settings">
+        <label class="settings-label" for="camera-mode">Camera mode</label>
+        <select class="settings-select" id="camera-mode" name="mode" disabled>
+          <option value="">Loading modes…</option>
+        </select>
+        <p class="settings-help">Choose the sensor mode. Changing it restarts the live capture and recording.</p>
+      </div>
+      <div id="gain-settings">
+        <label class="settings-check" for="camera-auto-gain">
+          <input type="checkbox" id="camera-auto-gain" name="auto_gain" checked>
+          <span>Auto gain</span>
+        </label>
+        <p class="settings-help">Automatic exposure, gain, and white balance. Uncheck to set manual gain values.</p>
+        <div class="gain-controls" id="gain-controls" hidden></div>
+      </div>
+      <p class="settings-error" id="settings-error" role="alert" hidden></p>
+    </div>
+    <footer class="settings-actions">
+      <button class="btn ghost" id="settings-cancel" type="button">Cancel</button>
+      <button class="btn primary" id="settings-apply" type="submit" disabled>Apply</button>
+    </footer>
+  </form>
+</dialog>
+{% endblock %}
+{% block scripts %}
+<script src="/static/app.js" defer></script>
+{% endblock %}
